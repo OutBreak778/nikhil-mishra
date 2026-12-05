@@ -1,0 +1,128 @@
+---
+title: "Database Indexing Explained: How to Make Your Queries Faster"
+publishedAt: "2026-12-04"
+updatedAt: "2026-12-04"
+author: "Nikhil Mishra"
+summary: "Understand how database indexes work, when to use them, and how proper indexing can significantly improve query performance."
+image: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=800&h=192&fit=crop"
+---
+
+# Database Indexing Explained: How to Make Your Queries Faster
+
+Imagine searching for one particular name in a book containing thousands of pages. Without an index, you might need to examine every page until you find the information.
+
+Databases face a similar problem.
+
+When a table contains thousands or millions of records, searching without an appropriate index can become expensive. Database indexing helps reduce the amount of data that needs to be examined.
+
+Let's understand how it works.
+
+## 1. What is a database index?
+
+A database index is a data structure that helps the database locate records more efficiently.
+
+![Server infrastructure](https://images.unsplash.com/photo-1558494949-ef010cbdcc31)
+
+Without an index, a database may perform a full table scan, examining records one by one.
+
+With an appropriate index, the database can locate matching records without scanning the entire table.
+
+For example:
+
+```sql
+SELECT * FROM users
+WHERE email = 'nikhil@example.com';
+```
+
+If the email column is indexed, the database can potentially locate the matching record much faster.
+
+## 2. Creating an index
+
+In MySQL, you can create an index using:
+
+```sql
+CREATE INDEX idx_users_email
+ON users(email);
+```
+
+You can also create a unique index:
+
+```sql
+CREATE UNIQUE INDEX idx_users_email_unique
+ON users(email);
+```
+
+A unique index ensures that duplicate values cannot exist in the indexed column.
+
+## 3. Understanding composite indexes
+
+Sometimes applications filter records using multiple columns.
+
+Consider this query:
+
+```sql
+SELECT *
+FROM orders
+WHERE user_id = 101
+AND status = 'completed';
+```
+
+A composite index can help optimize this query:
+
+```sql
+CREATE INDEX idx_orders_user_status
+ON orders(user_id, status);
+```
+
+The order of columns matters in a composite index. Database engines such as MySQL can use the leftmost prefix of a composite index.
+
+Therefore, index design should consider the actual queries your application executes.
+
+## 4. Indexes are not always beneficial
+
+Adding indexes to every column is a common mistake.
+
+Indexes have costs:
+
+- They consume additional storage.
+- Insert operations can become slower.
+- Updates and deletes may require index maintenance.
+- Too many indexes increase database maintenance overhead.
+
+The objective is not to maximize the number of indexes but to create useful indexes.
+
+## 5. Analyze query performance
+
+Before optimizing a query, understand how the database executes it.
+
+MySQL provides the EXPLAIN statement:
+
+```sql
+EXPLAIN
+SELECT *
+FROM users
+WHERE email = 'nikhil@example.com';
+```
+
+It provides information about the query execution plan, including possible indexes, selected indexes, and estimated rows examined.
+
+This helps developers identify inefficient queries and make informed optimization decisions.
+
+## 6. Practical indexing strategy
+
+When designing database indexes:
+
+1. Identify frequently executed queries.
+2. Find columns used in WHERE conditions and JOIN operations.
+3. Consider indexes for frequently used sorting and filtering patterns.
+4. Use EXPLAIN to inspect query execution plans.
+5. Measure performance before and after optimization.
+6. Remove indexes that provide no meaningful benefit.
+
+## Conclusion
+
+Database performance is not determined only by hardware or the programming language used by your backend.
+
+How you structure queries and design indexes can have a significant impact on application performance.
+
+Understanding indexing helps developers build applications that remain responsive as their databases grow.

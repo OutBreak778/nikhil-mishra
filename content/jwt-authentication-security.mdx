@@ -1,0 +1,171 @@
+---
+title: "JWT Authentication: Understand Tokens, Security, and Best Practices"
+publishedAt: "2026-12-04"
+updatedAt: "2026-12-04"
+author: "Nikhil Mishra"
+summary: "Learn how JWT authentication works, understand access and refresh tokens, and explore security practices for protecting modern web applications."
+image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=192&fit=crop"
+---
+
+# JWT Authentication: Understanding Tokens, Security, and Best Practices
+
+Authentication is one of the most important parts of modern web application development.
+
+Whether you're building a dashboard, an e-commerce platform, or a SaaS application, you need a reliable way to verify users and protect private resources.
+
+JSON Web Tokens (JWT) provide a popular mechanism for implementing token-based authentication.
+
+But using JWT correctly requires more than simply generating a token after login.
+
+## 1. What is JWT?
+
+JSON Web Token is an open standard (RFC 7519) used to represent claims between two parties.
+
+A JWT consists of three parts:
+
+- Header
+- Payload
+- Signature
+
+These parts are separated by periods.
+
+```text
+xxxxx.yyyyy.zzzzz
+```
+
+The header describes the token type and signing algorithm. The payload contains claims, while the signature helps verify that the token has not been modified.
+
+An important point: JWT payloads are encoded, not encrypted by default. Never store passwords or sensitive personal information inside them.
+
+## 2. How JWT authentication works
+
+A typical authentication flow looks like this:
+
+1. A user submits their email and password.
+2. The backend validates the credentials.
+3. The server generates a signed access token.
+4. The client stores the token using an appropriate security strategy.
+5. The client sends the token with protected API requests.
+6. Middleware verifies the token before allowing access.
+
+Example request:
+
+```http
+GET /api/profile
+Authorization: Bearer your_access_token
+```
+
+## 3. Generating a JWT using Node.js
+
+The jsonwebtoken package provides utilities for creating and verifying tokens.
+
+```js
+import jwt from "jsonwebtoken";
+
+const generateAccessToken = (user) => {
+  return jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "15m",
+    }
+  );
+};
+```
+
+The secret should be stored securely in environment variables and should never be committed to Git.
+
+## 4. Protecting routes with middleware
+
+After generating a token, protected endpoints need to verify it.
+
+```js
+import jwt from "jsonwebtoken";
+
+const authenticateUser = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : null;
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Authentication required",
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+    next();
+  } catch {
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
+  }
+};
+```
+
+The middleware verifies the token before allowing the request to continue.
+
+## 5. Access tokens vs refresh tokens
+
+One common authentication design uses two different tokens.
+
+**Access token**
+
+- Short expiration time.
+- Used to access protected APIs.
+- Limits the impact of token theft.
+
+**Refresh token**
+
+- Longer expiration time.
+- Used to obtain new access tokens.
+- Requires secure storage and server-side lifecycle management.
+
+Refresh tokens should support rotation and revocation. Reusing a previously rotated token should be treated as a potential security incident.
+
+## 6. Common JWT security mistakes
+
+JWT implementations can become vulnerable when developers ignore basic security principles.
+
+Avoid these mistakes:
+
+- Storing sensitive information in the payload.
+- Using weak signing secrets.
+- Accepting unsigned or unexpected signing algorithms.
+- Setting excessively long token expiration times.
+- Failing to validate token claims such as issuer and audience when applicable.
+- Storing tokens in insecure locations.
+- Ignoring refresh-token revocation and rotation.
+
+For browser applications, HttpOnly, Secure, and appropriate SameSite cookie settings can help protect tokens from JavaScript access and cross-site attacks. Cookie-based authentication also requires consideration of CSRF protection.
+
+## 7. Authentication vs authorization
+
+These concepts are related but serve different purposes.
+
+**Authentication:** Verifies the identity of a user.
+
+**Authorization:** Determines whether the authenticated user has permission to perform an action.
+
+For example, a regular user may access their profile but should not be allowed to delete another user's account.
+
+Implement role-based or permission-based authorization separately from token verification.
+
+## Conclusion
+
+JWT can be a useful authentication mechanism for modern applications, but it is not automatically secure.
+
+A reliable implementation requires short-lived access tokens, secure refresh-token handling, proper signature verification, and clear authorization rules.
+
+Understanding these fundamentals helps developers build APIs that are not only functional but also secure and maintainable.
