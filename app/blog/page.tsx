@@ -5,7 +5,7 @@ import { allPosts } from "content-collections";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { paginate, normalizePage } from "@/lib/pagination";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -32,10 +32,13 @@ export default function BlogPage({ searchParams }: BlogPageProps) {
   return (
     <Suspense
       fallback={
-        <section id="blog">
-          <p className="text-sm text-muted-foreground">
-            Loading blog posts...
-          </p>
+        <section
+          id="blog"
+          className="flex min-h-[60vh] w-full items-center justify-center"
+        >
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
         </section>
       }
     >

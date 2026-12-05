@@ -98,10 +98,7 @@ export function CodeBlock({ children, className, ...props }: CodeBlockProps) {
       console.error("Clipboard error:", error);
     }
   }
-console.log("CODE BLOCK RENDERED:", {
-  language,
-  code,
-});
+
   return (
     <div className="group relative my-6 w-full overflow-hidden rounded-xl border border-border">
       {title && (
