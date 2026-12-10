@@ -10,12 +10,21 @@ import HackathonsSection from "@/components/section/hackathons-section";
 import ProjectsSection from "@/components/section/projects-section";
 import WorkSection from "@/components/section/work-section";
 import { ArrowUpRight } from "lucide-react";
+import { SakuraRain } from 'sakura-rain/react'
 
 const BLUR_FADE_DELAY = 0.04;
 
 export default function Page() {
   return (
     <main className="min-h-dvh flex flex-col gap-14 relative">
+      <SakuraRain
+        count={70}
+        speed={0.55}
+        wind={0.25}
+        size={[8, 18]}
+        opacity={[0.2, 0.55]}
+        zIndex={0}
+      />
       <section id="hero">
         <div className="mx-auto w-full max-w-2xl space-y-8">
           <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
